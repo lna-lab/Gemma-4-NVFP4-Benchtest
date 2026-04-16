@@ -1,0 +1,92 @@
+# ============================================================================
+# Gemma4 NVFP4 Benchmark — 3-model simultaneous deployment
+# GPU 0: RedHatAI (port 8016)
+# GPU 1: Huihui abliterated (port 8017)
+# GPU 2: Jiunsong SuperGemma4 (port 8018)
+# ============================================================================
+
+services:
+
+  bench-redhat:
+    image: lna-lab/gemma4-inference:latest
+    container_name: bench-redhat
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=0
+      - MODEL_PATH=/models/current
+      - PORT=8016
+      - MAX_MODEL_LEN=131072
+      - MAX_NUM_SEQS=8
+      - GPU_MEMORY_UTILIZATION=0.95
+      - TENSOR_PARALLEL_SIZE=1
+      - QUANTIZATION=auto
+      - VLLM_CUDA_GRAPH_MODE=piecewise
+      - TRINITY_TURBO_ENABLED=0
+    volumes:
+      - /media/tonoken/Optane_DATA/Models/RedHatAI/gemma-4-26B-A4B-it-NVFP4:/models/current:ro
+    ports:
+      - "8016:8016"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+    shm_size: '16gb'
+
+  bench-huihui:
+    image: lna-lab/gemma4-inference:latest
+    container_name: bench-huihui
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=1
+      - MODEL_PATH=/models/current
+      - PORT=8017
+      - MAX_MODEL_LEN=131072
+      - MAX_NUM_SEQS=8
+      - GPU_MEMORY_UTILIZATION=0.95
+      - TENSOR_PARALLEL_SIZE=1
+      - QUANTIZATION=auto
+      - VLLM_CUDA_GRAPH_MODE=piecewise
+      - TRINITY_TURBO_ENABLED=0
+    volumes:
+      - /media/tonoken/Optane_DATA/Models/huihui-ai/Huihui-gemma-4-26B-A4B-it-abliterated-NVFP4-llmc:/models/current:ro
+    ports:
+      - "8017:8017"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+    shm_size: '16gb'
+
+  bench-jiunsong:
+    image: lna-lab/gemma4-inference:latest
+    container_name: bench-jiunsong
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=2
+      - MODEL_PATH=/models/current
+      - PORT=8018
+      - MAX_MODEL_LEN=131072
+      - MAX_NUM_SEQS=8
+      - GPU_MEMORY_UTILIZATION=0.95
+      - TENSOR_PARALLEL_SIZE=1
+      - QUANTIZATION=auto
+      - VLLM_CUDA_GRAPH_MODE=piecewise
+      - TRINITY_TURBO_ENABLED=0
+    volumes:
+      - /media/tonoken/Optane_DATA/Models/Jiunsong/supergemma4-26b-abliterated-multimodal-NVFP4:/models/current:ro
+    ports:
+      - "8018:8018"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["2"]
+              capabilities: [gpu]
+    shm_size: '16gb'
